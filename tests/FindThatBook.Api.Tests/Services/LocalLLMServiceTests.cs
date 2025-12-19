@@ -4,6 +4,7 @@ using FindThatBook.Api.Models;
 using FindThatBook.Api.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Moq;
 
 namespace FindThatBook.Api.Tests.Services;
@@ -287,7 +288,8 @@ public class LocalLLMServiceTests
             BaseAddress = new Uri("http://test-llm")
         };
         var config = new ConfigurationBuilder().Build();
-        return new LocalLLMService(config, _mockLogger.Object, httpClient);
+        var options = Options.Create(new LocalLLMOptions());
+        return new LocalLLMService(config, _mockLogger.Object, httpClient, options);
     }
 
     private static MockHttpMessageHandler CreateMockHandler(string responseContent)

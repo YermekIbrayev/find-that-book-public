@@ -1,5 +1,7 @@
 using System.Text;
 using System.Text.Json;
+using FindThatBook.Api.Models;
+using Microsoft.Extensions.Options;
 
 namespace FindThatBook.Api.Services;
 
@@ -10,12 +12,14 @@ public class LocalLLMService : QueryExtractionServiceBase
 {
     private readonly HttpClient _httpClient;
     private readonly ILogger<LocalLLMService> _logger;
+    private readonly LocalLLMOptions _options;
     private readonly string _baseUrl;
 
-    public LocalLLMService(IConfiguration configuration, ILogger<LocalLLMService> logger, HttpClient httpClient)
+    public LocalLLMService(IConfiguration configuration, ILogger<LocalLLMService> logger, HttpClient httpClient, IOptions<LocalLLMOptions> options)
     {
         _logger = logger;
         _httpClient = httpClient;
+        _options = options.Value;
 
         // BaseAddress is configured in Program.cs via AddHttpClient
         // but tests may provide a pre-configured client
@@ -38,13 +42,13 @@ public class LocalLLMService : QueryExtractionServiceBase
     {
         var requestBody = new
         {
-            model = "gpt-oss-20b",
+            model = _options.Model,
             messages = new[]
             {
                 new { role = "user", content = prompt }
             },
-            max_tokens = 500,
-            temperature = 0.1
+            max_tokens = _options.MaxTokens,
+            temperature = _options.Temperature
         };
 
         var json = JsonSerializer.Serialize(requestBody);

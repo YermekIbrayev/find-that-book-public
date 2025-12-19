@@ -1,5 +1,6 @@
 using DotNetEnv;
 using FindThatBook.Api.Constants;
+using FindThatBook.Api.Models;
 using FindThatBook.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -10,6 +11,9 @@ if (File.Exists(envPath))
 {
     Env.Load(envPath);
 }
+
+// Configure options
+builder.Services.Configure<LocalLLMOptions>(builder.Configuration.GetSection("LocalLLM"));
 
 // Add services to the container
 builder.Services.AddControllers();
